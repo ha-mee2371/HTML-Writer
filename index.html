@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTMLで記事を書きたいっ！｜タグを書かずに記事ページを作る</title>
+<meta name="description" content="フォームに書くだけで、見出し・表・一問一答・画像の入った記事ページ（HTML）を作れる無料ツール。登録なし、入力した内容は外部に送信しません。">
+<meta property="og:title" content="HTMLで記事を書きたいっ！">
+<meta property="og:description" content="フォームに書くだけで、記事ページ（HTML）を作れる無料ツール。登録なし。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233d4a5c'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h9' stroke='%23f3cfdb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>HTMLで記事を書きたいっ！</h1>
+  <button class="btn quiet" id="help" aria-controls="pop" aria-expanded="false">このサイトについて</button>
+  <button class="btn quiet" id="reset">リセット</button>
+  <span id="saved" role="status"></span>
+  <button class="btn" id="copy">HTMLをクリップボードにコピー</button>
+  <button class="btn main" id="save">HTMLを保存</button>
+  <div class="tabs"><button class="btn" id="tabE" aria-pressed="true">書く</button><button class="btn" id="tabP" aria-pressed="false">プレビュー</button></div>
+</header>
+<noscript><p class="nojs">このツールを使うには、ブラウザのJavaScriptをオンにしてください。</p></noscript>
+<main>
+  <section class="edit" id="edit0" aria-label="記事を書く">
+
+    <div class="scroll"><div class="inner">
+      <div class="block" id="titleWin" data-t="title"><div class="head"><b>タイトル</b></div><input type="text" id="title" aria-label="タイトル" autocomplete="off">
+        <label class="fn"><span>ファイル名</span><input type="text" id="file" autocomplete="off" spellcheck="false" placeholder="空ならタイトルと同じ"><span>.html</span></label>
+        <label class="fn" id="tabRow" hidden><span>タブの名前</span><input type="text" id="tab" autocomplete="off"></label></div>
+      <div class="block fold" id="setWin" data-t="set">
+        <div class="head"><b>HTMLの設定</b><span class="peek" id="setPeek"></span><button type="button" class="wb" id="setFold" title="開く" aria-label="開く">□</button></div>
+        <label>CSSの指定など（&lt;head&gt;の中に入ります）<textarea id="zHead" rows="2" spellcheck="false" placeholder="&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt; など"></textarea></label>
+        <label>記事の一番上に入れるHTML<textarea id="zTop" rows="1" spellcheck="false" placeholder="戻るボタンなど"></textarea></label>
+        <label>画像の場所（空にすると、画像がHTMLの中に入ります）<input type="text" id="zImg" autocomplete="off" spellcheck="false" placeholder="../images/{ファイル名}/"></label>
+        <div class="setb"><button type="button" class="btn" id="zEmpty">設定を空にする</button></div>
+      </div>
+      <div id="blocks"></div>
+    </div></div>
+    <div class="add"><p>選んでいる窓のすぐ下に追加</p><div id="palette"></div></div>
+  </section>
+  <section class="pv win" aria-label="見た目の確認"><div class="tb purple"><h2 id="pvH">プレビュー</h2><button id="codeB" aria-pressed="false">&lt;/&gt;</button><button id="maxP">□</button></div><iframe id="pv" title="記事の見た目" sandbox="allow-same-origin"></iframe><div id="codeErr" role="alert" hidden><span></span><button type="button" id="codeBack">書く前に戻す</button></div><div id="codeW" hidden><div id="codeI"><div id="codeCur" hidden></div><pre id="code" aria-hidden="true"></pre><textarea id="codeT" aria-label="HTML" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div></section>
+</main>
+
+<section id="pop" class="win" role="dialog" aria-labelledby="popH" hidden>
+  <div class="tb blue"><h2 id="popH">このサイトについて</h2><button id="popX" aria-label="閉じる">×</button></div>
+  <div class="doc">
+    <h3>色を変える</h3>
+    <div class="sw"><span>背景</span><span id="deskC"></span></div>
+    <div class="sw"><span>窓の中</span><span id="paperC"></span></div>
+
+    <p class="cnote">※このサイトの見た目が変わるだけで、記事の色は変わりません。</p>
+
+    <p class="lead">文章に <code>&lt;h2&gt;</code> や <code>&lt;p&gt;</code> などのタグを付けて、HTMLにするサイトです。</p>
+    <div class="ex">
+      <div><b>書いた文章</b><p>見出し：愛とは<br>本文：最後のプリンを譲ること</p></div>
+      <div><b>できるHTML</b><pre>&lt;h2&gt;愛とは&lt;/h2&gt;
+&lt;p&gt;最後のプリンを譲ること&lt;/p&gt;</pre></div>
+    </div>
+    <p>ブログや自分のサイトに載せる記事を、タグを手で書かずに作りたいときに使えます。</p>
+
+    <h3>下書きの保存場所</h3>
+    <ul>
+      <li class="one">文章と設定：このブラウザのローカルストレージ</li>
+      <li>画像：このブラウザのIndexedDB</li>
+    </ul>
+    <p>どちらも、お使いの端末の中にあります。サーバーには送信・保存しません。「リセット」を押すと文章と画像が消えます（HTMLの設定は残ります）。ブラウザでサイトデータを削除すると、設定も消えます。</p>
+
+    <h3>その他</h3>
+    <ul>
+      <li>GitHub Pagesを使っています。</li>
+      <li>作者が自分で使うために作ったサイトです。どなたでもご利用いただけますが、個別の質問やご要望には対応しません。</li>
+      <li>使ったことで生じた損害について、作者は責任を負いません。</li>
+      <li>予告なく変更・終了することがあります。</li>
+    </ul>
+  </div>
+</section>
+
+<dialog id="resetBox" aria-labelledby="resetH">
+  <div class="tb pink"><h2>リセット</h2></div>
+  <p class="ask" id="resetH">書いた内容をすべて消しますか？</p>
+  <p>下書きも消えます。元には戻せません。「HTMLの設定」は残ります。</p>
+  <div class="acts"><button class="btn" data-close>やめる</button><button class="btn danger" id="resetOk">すべて消す</button></div>
+</dialog>
+
+<dialog id="bulk" aria-labelledby="bulkH">
+  <div class="tb blue"><h2 id="bulkH"></h2></div>
+  <p id="bulkP"></p>
+  <textarea id="bulkText" aria-labelledby="bulkH"></textarea>
+  <div class="acts"><button class="btn" data-close>やめる</button><button class="btn main" id="bulkOk">追加する</button></div>
+</dialog>
+<dialog id="copyBox" aria-labelledby="copyH">
+  <div class="tb blue"><h2 id="copyH">できたHTML</h2></div>
+  <p>自動でコピーできませんでした。下の文字を選んでコピーしてください。</p>
+  <textarea id="copyText" readonly aria-labelledby="copyH"></textarea>
+  <div class="acts"><button class="btn line" data-close>閉じる</button></div>
+</dialog>
+<div id="say" role="status" hidden></div>
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+<input type="file" id="pickImg" accept="image/*" multiple hidden>
+</body>
+</html>
